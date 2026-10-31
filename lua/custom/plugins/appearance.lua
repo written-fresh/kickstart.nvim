@@ -1,6 +1,8 @@
 -- Minimal presentation. Editing, LSP, completion and navigation stay in Kickstart.
 vim.opt.laststatus = 3
 vim.opt.showtabline = 0
+vim.opt.number = true
+vim.opt.relativenumber = true
 vim.opt.numberwidth = 3
 vim.opt.signcolumn = 'yes:1'
 vim.opt.cursorlineopt = 'number'
