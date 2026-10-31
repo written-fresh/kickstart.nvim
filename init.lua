@@ -417,9 +417,11 @@ do
     },
   }
 
-  -- White and graphite to match Ghostty. The theme uses mini.base16.
-  vim.pack.add { gh 'nvim-mini/mini.nvim' }
-  vim.cmd.colorscheme 'graphite'
+  -- VS Code Light Modern, using the existing theme port.
+  vim.pack.add { gh 'nvim-mini/mini.nvim', gh 'gmr458/vscode_modern_theme.nvim' }
+  vim.o.background = 'light'
+  require('vscode_modern').setup {}
+  vim.cmd.colorscheme 'vscode_modern'
 
   -- Highlight todo, notes, etc in comments
   vim.pack.add { gh 'folke/todo-comments.nvim' }

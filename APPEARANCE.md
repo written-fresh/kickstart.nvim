@@ -1,30 +1,19 @@
-# Graphite appearance
+# VS Code Light Modern appearance
 
-Matches the Ghostty terminal: white background, charcoal/gray syntax, gray selection,
-subtle split borders, and a compact global status line. Keywords use weight instead
-of bright colors. Diagnostics and diffs retain muted semantic colors.
+Uses [vscode_modern_theme.nvim](https://github.com/gmr458/vscode_modern_theme.nvim),
+a Neovim port of VS Code's Modern themes, with `background = 'light'`.
+The theme's own palette and plugin highlights are used without custom color overrides.
+The previous custom Graphite colorscheme has been removed; it remains in Git history.
 
-No new plugins are required. `colors/graphite.lua` uses the already-installed
-`mini.base16`; `lua/custom/plugins/appearance.lua` handles presentation and the
-existing `mini.statusline`. Editing, completion, LSP, and navigation remain in
-Kickstart. The terminal supplies Meslo LG S and its font size.
+`lua/custom/plugins/appearance.lua` keeps the compact global footer, line numbers,
+minimal gutter, thin floating borders, and non-blinking cursor. The terminal supplies
+Meslo LG S and its font size. Editing, completion, LSP and navigation remain in Kickstart.
 
-The gutter keeps line numbers and a single sign column. The current line number
-is emphasized, whitespace markers and empty-buffer tildes are hidden, and floating
-windows use a thin straight border. The cursor does not blink; its shape still
-indicates editing mode.
+Restart Neovim to load the theme plugin and appearance. The active colorscheme is
+`vscode_modern`; its light/dark variant follows Neovim's `background` option.
 
-Start/restart Neovim to load everything. To reload just the palette after editing:
+Existing shortcuts include Space-s-f (files), Space-s-g (project search), Space-Space
+(buffers), and Ctrl-h/j/k/l (editor splits).
 
-```vim
-:colorscheme graphite
-```
-
-To inspect colors in use, `:Inspect` shows syntax/semantic highlights under the
-cursor. Existing shortcuts still include Space-s-f (files), Space-s-g (project
-search), Space-Space (buffers), and Ctrl-h/j/k/l (editor splits).
-
-Changes are committed in this Neovim repository, separately from the workstation
-dotfiles. Nothing is pushed automatically. Push this repository when you want the
-new appearance available to clones on other machines. Use Git to revert the
-appearance commit if you want the previous Kickstart presentation restored.
+Changes are saved in this Neovim repository separately from the workstation dotfiles.
+Nothing is pushed automatically. Git history provides rollback for the appearance changes.
