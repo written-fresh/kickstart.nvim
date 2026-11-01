@@ -1017,6 +1017,7 @@ do
   --
   -- If separate modules need a specific order, require them explicitly instead:
   require 'custom.plugins.appearance'
+  require 'custom.plugins.delimiters'
   -- require 'custom.plugins.colorscheme'
   -- require 'custom.plugins.ui'
   -- require 'custom.plugins.git'
