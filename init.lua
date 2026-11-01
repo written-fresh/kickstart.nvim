@@ -663,6 +663,10 @@ do
         vim.keymap.set(mode, keys, func, { buffer = event.buf, desc = 'LSP: ' .. desc })
       end
 
+      map('gd', vim.lsp.buf.definition, 'Go to definition')
+      map('<F12>', vim.lsp.buf.definition, 'Go to definition')
+      map('<F2>', vim.lsp.buf.rename, 'Rename symbol')
+
       -- Rename the variable under your cursor.
       --  Most Language Servers support renaming across files, etc.
       map('grn', vim.lsp.buf.rename, '[R]e[n]ame')
@@ -719,7 +723,7 @@ do
   --  See `:help lsp-config` for information about keys and how to configure
   ---@type table<string, vim.lsp.Config>
   local servers = {
-    -- clangd = {},
+    clangd = { cmd = { 'clangd', '--background-index', '--clang-tidy' } },
     -- gopls = {},
     -- pyright = {},
     -- tsc = {},
@@ -882,7 +886,8 @@ do
       -- <c-k>: Toggle signature help
       --
       -- See `:help blink-cmp-config-keymap` for defining your own keymap
-      preset = 'default',
+      preset = 'super-tab',
+      ['<C-y>'] = { 'select_and_accept', 'fallback' },
 
       -- For more advanced Luasnip keymaps (e.g. selecting choice nodes, expansion) see:
       --    https://github.com/L3MON4D3/LuaSnip?tab=readme-ov-file#keymaps
@@ -895,13 +900,13 @@ do
     },
 
     completion = {
-      -- By default, you may press `<c-space>` to show the documentation.
-      -- Optionally, set `auto_show = true` to show the documentation after a delay.
-      documentation = { auto_show = false, auto_show_delay_ms = 500 },
+      -- Show documentation shortly after selecting a completion.
+      -- Ctrl+Space can also open the completion menu/documentation manually.
+      documentation = { auto_show = true, auto_show_delay_ms = 300 },
     },
 
     sources = {
-      default = { 'lsp', 'path', 'snippets' },
+      default = { 'lsp', 'path', 'snippets', 'buffer' },
     },
 
     snippets = { preset = 'luasnip' },
@@ -918,6 +923,9 @@ do
     -- Shows a signature help window while you type arguments for a function
     signature = { enabled = true },
   }
+
+  -- Advertise completion/snippet support before language servers attach.
+  vim.lsp.config('*', { capabilities = require('blink.cmp').get_lsp_capabilities() })
 end
 
 -- ============================================================
@@ -1003,7 +1011,7 @@ do
   -- require 'kickstart.plugins.debug'
   -- require 'kickstart.plugins.indent_line'
   -- require 'kickstart.plugins.lint'
-  -- require 'kickstart.plugins.autopairs'
+  require 'kickstart.plugins.autopairs'
   -- require 'kickstart.plugins.neo-tree'
 
   -- NOTE: You can add your own plugins, configuration, etc. in `lua/custom/plugins/*.lua`.
