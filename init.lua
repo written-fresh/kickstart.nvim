@@ -243,6 +243,13 @@ do
   -- [[ Basic Autocommands ]]
   --  See `:help lua-guide-autocommands`
 
+  -- Reload files changed on disk when returning to Neovim or a buffer.
+  vim.o.autoread = true
+  vim.api.nvim_create_autocmd({ 'FocusGained', 'BufEnter', 'CursorHold', 'CursorMoved' }, {
+    group = vim.api.nvim_create_augroup('auto-reload-files', { clear = true }),
+    command = 'checktime',
+  })
+
   -- Highlight when yanking (copying) text
   --  Try it with `yap` in normal mode
   --  See `:help vim.hl.on_yank()`
@@ -342,9 +349,9 @@ do
   -- automatically detecting and setting the indentation.
   --
   -- We first install it from https://github.com/NMAC427/guess-indent.nvim
-  -- and then call its `setup()` function to start it with default settings.
+  -- C uses fixed widths. Keep the default exclusions for the other filetypes.
   vim.pack.add { gh 'NMAC427/guess-indent.nvim' }
-  require('guess-indent').setup {}
+  require('guess-indent').setup { filetype_exclude = { 'netrw', 'tutor', 'c' } }
 
   -- Here is a more advanced configuration example that passes options to `gitsigns.nvim`
   --
@@ -417,11 +424,11 @@ do
     },
   }
 
-  -- VS Code Light Modern, using the existing theme port.
-  vim.pack.add { gh 'nvim-mini/mini.nvim', gh 'gmr458/vscode_modern_theme.nvim' }
-  vim.o.background = 'light'
+  -- Scheduled light and dark themes.
+  vim.pack.add { gh 'nvim-mini/mini.nvim', gh 'gmr458/vscode_modern_theme.nvim', { src = gh 'rose-pine/neovim', name = 'rose-pine' } }
   require('vscode_modern').setup {}
-  vim.cmd.colorscheme 'vscode_modern'
+  require('rose-pine').setup { variant = 'moon' }
+  require 'custom.scheduled-theme'
 
   -- Highlight todo, notes, etc in comments
   vim.pack.add { gh 'folke/todo-comments.nvim' }
@@ -820,6 +827,9 @@ do
       local enabled_filetypes = {
         -- lua = true,
         -- python = true,
+        html = true,
+        css = true,
+        handlebars = true,
         javascript = true,
         javascriptreact = true,
         typescript = true,
@@ -836,6 +846,10 @@ do
     },
     -- You can also specify external formatters in here.
     formatters_by_ft = {
+      c = { 'clang-format-c', lsp_format = 'never' },
+      html = { 'prettier' },
+      css = { 'prettier' },
+      handlebars = { 'prettier' },
       javascript = { 'prettier' },
       javascriptreact = { 'prettier' },
       typescript = { 'prettier' },
@@ -846,6 +860,21 @@ do
       --
       -- You can use 'stop_after_first' to run the first available formatter from the list
       -- javascript = { "prettierd", "prettier", stop_after_first = true },
+    },
+    formatters = {
+      ['clang-format-c'] = {
+        inherit = 'clang-format',
+        command = function()
+          for _, name in ipairs { 'clang-format', 'clang-format-21', 'clang-format-19' } do
+            local path = vim.fn.exepath(name)
+            if path ~= '' then return path end
+          end
+          return 'clang-format'
+        end,
+        prepend_args = {
+          '--style={BasedOnStyle: InheritParentConfig, IndentWidth: 4, ContinuationIndentWidth: 4, TabWidth: 4, UseTab: Never}',
+        },
+      },
     },
   }
 
@@ -898,6 +927,15 @@ do
       -- See `:help blink-cmp-config-keymap` for defining your own keymap
       preset = 'super-tab',
       ['<C-y>'] = { 'select_and_accept', 'fallback' },
+      ['<S-Tab>'] = {
+        function()
+          if vim.bo.filetype == 'c' and vim.api.nvim_get_mode().mode == 'i' then
+            return vim.keycode(require('custom.c-indent').dedent_key)
+          end
+        end,
+        'snippet_backward',
+        'fallback',
+      },
 
       -- For more advanced Luasnip keymaps (e.g. selecting choice nodes, expansion) see:
       --    https://github.com/L3MON4D3/LuaSnip?tab=readme-ov-file#keymaps
@@ -910,9 +948,9 @@ do
     },
 
     completion = {
-      -- Show documentation shortly after selecting a completion.
-      -- Ctrl+Space can also open the completion menu/documentation manually.
-      documentation = { auto_show = true, auto_show_delay_ms = 300 },
+      -- Ctrl-Space opens the completion menu and toggles its documentation.
+      menu = { auto_show = false },
+      documentation = { auto_show = false },
     },
 
     sources = {
@@ -930,8 +968,8 @@ do
     -- See `:help blink-cmp-config-fuzzy` for more information
     fuzzy = { implementation = 'lua' },
 
-    -- Shows a signature help window while you type arguments for a function
-    signature = { enabled = true },
+    -- Keep signature help available on Ctrl-K.
+    signature = { enabled = true, trigger = { enabled = false } },
   }
 
   -- Advertise completion/snippet support before language servers attach.
@@ -977,7 +1015,10 @@ do
     local has_indent_query = vim.treesitter.query.get(language, 'indents') ~= nil
 
     -- Enable treesitter based indentation
-    if has_indent_query then vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()" end
+    if has_indent_query then
+      vim.bo[buf].indentexpr = vim.bo[buf].filetype == 'c' and "v:lua.require'custom.c-indent'.indentexpr()"
+        or "v:lua.require'nvim-treesitter'.indentexpr()"
+    end
   end
 
   local available_parsers = require('nvim-treesitter').get_available()
