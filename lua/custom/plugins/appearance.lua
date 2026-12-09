@@ -14,10 +14,13 @@ vim.opt.guicursor = 'n-v-c:block,i-ci-ve:ver25,r-cr:hor20,o:hor50,a:blinkon0'
 vim.diagnostic.config { float = { border = 'single' } }
 
 local statusline = require 'mini.statusline'
-statusline.config.use_icons = false
 statusline.config.content.active = function()
   local mode, mode_hl = statusline.section_mode { trunc_width = 999 }
   local filename = statusline.section_filename { trunc_width = 999 }
+  local basename = vim.fn.expand '%:t'
+  if statusline.config.use_icons and vim.bo.buftype == '' and basename ~= '' then
+    filename = MiniIcons.get('file', basename) .. ' ' .. filename
+  end
   local diagnostics = statusline.section_diagnostics {
     trunc_width = 90,
     icon = '',

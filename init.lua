@@ -99,7 +99,10 @@ do
   vim.g.maplocalleader = ' '
 
   -- Set to true if you have a Nerd Font installed and selected in the terminal
-  vim.g.have_nerd_font = false
+  vim.g.have_nerd_font = true
+
+  -- Prefer C for ambiguous .h files.
+  vim.g.c_syntax_for_h = true
 
   -- [[ Setting options ]]
   --  See `:help vim.o`
@@ -439,7 +442,72 @@ do
 
   -- If a nerd font is available, load the icons module for pretty icons in various plugins.
   if vim.g.have_nerd_font then
-    require('mini.icons').setup()
+    -- Match the native eza glyphs used by the terminal's long and tree listings.
+    require('mini.icons').setup {
+      default = { file = { glyph = '' }, extension = { glyph = '' }, directory = { glyph = '' } },
+      extension = {
+        bash = { glyph = '' },
+        c = { glyph = '' },
+        cc = { glyph = '' },
+        conf = { glyph = '' },
+        cpp = { glyph = '' },
+        css = { glyph = '' },
+        cxx = { glyph = '' },
+        erb = { glyph = '' },
+        go = { glyph = '' },
+        h = { glyph = '' },
+        hh = { glyph = '' },
+        hpp = { glyph = '' },
+        html = { glyph = '' },
+        hxx = { glyph = '' },
+        ini = { glyph = '' },
+        java = { glyph = '' },
+        jpg = { glyph = '' },
+        js = { glyph = '' },
+        json = { glyph = '' },
+        jsonc = { glyph = '' },
+        jsx = { glyph = '' },
+        lock = { glyph = '' },
+        log = { glyph = '' },
+        lua = { glyph = '' },
+        markdown = { glyph = '' },
+        md = { glyph = '' },
+        png = { glyph = '' },
+        py = { glyph = '' },
+        rb = { glyph = '' },
+        rs = { glyph = '' },
+        scss = { glyph = '' },
+        sh = { glyph = '' },
+        sql = { glyph = '' },
+        svg = { glyph = '󰕙' },
+        toml = { glyph = '' },
+        ts = { glyph = '' },
+        tsx = { glyph = '' },
+        txt = { glyph = '' },
+        vim = { glyph = '' },
+        yaml = { glyph = '' },
+        yml = { glyph = '' },
+        zsh = { glyph = '' },
+      },
+      file = {
+        ['.editorconfig'] = { glyph = '' },
+        ['.gitignore'] = { glyph = '' },
+        ['Cargo.lock'] = { glyph = '' },
+        ['Cargo.toml'] = { glyph = '' },
+        ['CMakeLists.txt'] = { glyph = '' },
+        ['Dockerfile'] = { glyph = '' },
+        ['go.mod'] = { glyph = '' },
+        ['go.sum'] = { glyph = '' },
+        ['LICENSE'] = { glyph = '' },
+        ['LICENSE.md'] = { glyph = '' },
+        ['Makefile'] = { glyph = '' },
+        ['package-lock.json'] = { glyph = '' },
+        ['package.json'] = { glyph = '' },
+        ['README'] = { glyph = '󰂺' },
+        ['README.md'] = { glyph = '' },
+        ['tsconfig.json'] = { glyph = '' },
+      },
+    }
     -- Used for backwards compatibility with plugins that require `nvim-web-devicons` (e.g. telescope.nvim)
     MiniIcons.mock_nvim_web_devicons()
   end
@@ -872,7 +940,7 @@ do
           return 'clang-format'
         end,
         prepend_args = {
-          '--style={BasedOnStyle: InheritParentConfig, IndentWidth: 4, ContinuationIndentWidth: 4, TabWidth: 4, UseTab: Never}',
+          '--style={BasedOnStyle: InheritParentConfig, IndentWidth: 2, ContinuationIndentWidth: 2, TabWidth: 2, UseTab: Never}',
         },
       },
     },
@@ -926,6 +994,7 @@ do
       --
       -- See `:help blink-cmp-config-keymap` for defining your own keymap
       preset = 'super-tab',
+      ['<CR>'] = { 'accept', 'fallback' },
       ['<C-y>'] = { 'select_and_accept', 'fallback' },
       ['<S-Tab>'] = {
         function()
@@ -945,11 +1014,39 @@ do
       -- 'mono' (default) for 'Nerd Font Mono' or 'normal' for 'Nerd Font'
       -- Adjusts spacing to ensure icons are aligned
       nerd_font_variant = 'mono',
+      -- Codicons for completion kinds.
+      kind_icons = {
+        Text = '',
+        Method = '',
+        Function = '',
+        Constructor = '',
+        Field = '',
+        Variable = '',
+        Class = '',
+        Interface = '',
+        Module = '',
+        Property = '',
+        Unit = '',
+        Value = '',
+        Enum = '',
+        Keyword = '',
+        Snippet = '',
+        Color = '',
+        File = '',
+        Reference = '',
+        Folder = '',
+        EnumMember = '',
+        Constant = '',
+        Struct = '',
+        Event = '',
+        Operator = '',
+        TypeParameter = '',
+      },
     },
 
     completion = {
-      -- Ctrl-Space opens the completion menu and toggles its documentation.
-      menu = { auto_show = false },
+      -- Ctrl-Space opens the menu immediately and toggles its documentation.
+      menu = { auto_show = true, auto_show_delay_ms = 500 },
       documentation = { auto_show = false },
     },
 
@@ -1010,14 +1107,16 @@ do
     -- vim.wo.foldexpr = 'v:lua.vim.treesitter.foldexpr()'
     -- vim.wo.foldmethod = 'expr'
 
+    -- Use native C indentation while the syntax is still incomplete.
+    if vim.bo[buf].filetype == 'c' then return end
+
     -- Check if treesitter indentation is available for this language, and if so enable it
     -- in case there is no indent query, the indentexpr will fallback to the vim's built in one
     local has_indent_query = vim.treesitter.query.get(language, 'indents') ~= nil
 
     -- Enable treesitter based indentation
     if has_indent_query then
-      vim.bo[buf].indentexpr = vim.bo[buf].filetype == 'c' and "v:lua.require'custom.c-indent'.indentexpr()"
-        or "v:lua.require'nvim-treesitter'.indentexpr()"
+      vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
     end
   end
 
@@ -1076,6 +1175,10 @@ do
   --
   -- If separate modules need a specific order, require them explicitly instead:
   require 'custom.plugins.appearance'
+  vim.pack.add { 'https://github.com/folke/zen-mode.nvim' }
+  require 'custom.plugins.zen'
+  vim.pack.add { gh 'MeanderingProgrammer/render-markdown.nvim' }
+  require 'custom.plugins.book'
   require 'custom.plugins.delimiters'
   -- require 'custom.plugins.colorscheme'
   -- require 'custom.plugins.ui'
